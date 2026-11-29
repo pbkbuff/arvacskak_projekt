@@ -76,7 +76,7 @@ public class LogController {
                     u -> user != null && u.getId() == user.getId());
             reload(mealCombo, database.getMealCategoryDao().queryBuilder().orderBy("sorrend", true).query(),
                     m -> meal != null && m.getId() == meal.getId());
-            reload(foodCombo, database.getFoodDao().queryBuilder().orderBy("nev", true).query(),
+            reload(foodCombo, database.getFoodsByName(),
                     f -> food != null && f.getId() == food.getId());
             reloadEntries();
         } catch (SQLException e) {

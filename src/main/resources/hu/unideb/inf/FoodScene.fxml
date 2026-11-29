@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.FoodController">
+    <left>
+        <VBox prefWidth="360.0" spacing="10.0">
+            <padding>
+                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+            </padding>
+            <children>
+                <Label styleClass="section-title" text="Új étel (100 g-ra)" />
+                <GridPane hgap="10.0" vgap="8.0">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="110.0" />
+                        <ColumnConstraints hgrow="ALWAYS" />
+                    </columnConstraints>
+                    <children>
+                        <Label text="Név:" />
+                        <TextField fx:id="nameField" onAction="#handleSaveFood" GridPane.columnIndex="1" />
+                        <Label text="Kalória (kcal):" GridPane.rowIndex="1" />
+                        <TextField fx:id="kcalField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <Label text="Fehérje (g):" GridPane.rowIndex="2" />
+                        <TextField fx:id="proteinField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <Label text="Zsír (g):" GridPane.rowIndex="3" />
+                        <TextField fx:id="fatField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <Label text="Szénhidrát (g):" GridPane.rowIndex="4" />
+                        <TextField fx:id="carbsField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                    </children>
+                </GridPane>
+                <Button mnemonicParsing="false" onAction="#handleSaveFood" text="Étel mentése" />
+            </children>
+        </VBox>
+    </left>
+    <center>
+        <VBox spacing="10.0">
+            <padding>
+                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
+            </padding>
+            <children>
+                <Label styleClass="section-title" text="Ételek (100 g-ra)" />
+                <TableView fx:id="foodTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="colName" prefWidth="160.0" sortable="false" text="Név" />
+                        <TableColumn fx:id="colKcal" prefWidth="90.0" sortable="false" text="Kalória" />
+                        <TableColumn fx:id="colProtein" prefWidth="80.0" sortable="false" text="Fehérje" />
+                        <TableColumn fx:id="colFat" prefWidth="70.0" sortable="false" text="Zsír" />
+                        <TableColumn fx:id="colCarbs" prefWidth="100.0" sortable="false" text="Szénhidrát" />
+                    </columns>
+                    <placeholder>
+                        <Label text="Még nincs étel." />
+                    </placeholder>
+                </TableView>
+            </children>
+        </VBox>
+    </center>
+</BorderPane>

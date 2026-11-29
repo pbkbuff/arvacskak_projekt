@@ -10,8 +10,8 @@ public class MainController {
     @FXML
     //name of this has to be formatted as <fx id>Controller
     private UserController userController;
-    //@FXML
-    //private FoodController foodController;
+    @FXML
+    private FoodController foodController;
     @FXML
     private LogController logController;
     @FXML
@@ -21,7 +21,7 @@ public class MainController {
     public void setDatabase(Database database) {
         this.database = database;
         userController.setDatabase(database);
-        //foodController.setDatabase(database);
+        foodController.setDatabase(database);
         logController.setDatabase(database);
 
         // naplo fulre valtaskor frissulnek a listak, pl. uj felhasznalo

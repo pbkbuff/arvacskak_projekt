@@ -16,5 +16,10 @@
             <fx:include fx:id="log" source="LogScene.fxml" />
          </content>
       </Tab>
+      <Tab text="Ételek">
+         <content>
+            <fx:include fx:id="food" source="FoodScene.fxml" />
+         </content>
+      </Tab>
    </tabs>
 </TabPane>

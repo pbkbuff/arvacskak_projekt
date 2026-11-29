@@ -12,9 +12,11 @@ import hu.unideb.inf.model.User;
 import hu.unideb.inf.model.WeightEntry;
 
 import java.sql.SQLException;
+import java.text.Collator;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 // sqlite + ormlite, tablakat ha nincsenek letrehozza
 public class Database implements AutoCloseable {
@@ -61,6 +63,25 @@ public class Database implements AutoCloseable {
 
     public Dao<DiaryEntry, Long> getDiaryDao() {
         return diaryDao;
+    }
+
+    // magyar abece szerint
+    public List<Food> getFoodsByName() throws SQLException {
+        List<Food> foods = foodDao.queryForAll();
+        Collator collator = Collator.getInstance(Locale.forLanguageTag("hu-HU"));
+        foods.sort(Comparator.comparing(Food::getName, collator));
+        return foods;
+    }
+
+    // false ha mar van ilyen nevu etel, kis- es nagybetu nem szamit
+    public boolean addFood(Food food) throws SQLException {
+        for (Food existing : foodDao.queryForAll()) {
+            if (existing.getName().equalsIgnoreCase(food.getName())) {
+                return false;
+            }
+        }
+        foodDao.create(food);
+        return true;
     }
 
     // egy nap bejegyzesei, etkezes sorrendben
