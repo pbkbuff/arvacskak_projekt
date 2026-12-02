@@ -52,6 +52,9 @@
                         <Label text="Nincs bejegyzés ezen a napon." />
                     </placeholder>
                 </TableView>
+                <Label styleClass="section-title" text="Napi összesítés" />
+                <Label fx:id="totalLabel" />
+                <Label fx:id="mealTotalLabel" wrapText="true" />
             </children>
         </VBox>
     </center>

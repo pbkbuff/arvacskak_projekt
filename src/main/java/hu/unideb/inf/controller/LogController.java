@@ -11,6 +11,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -19,6 +20,7 @@ import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
 
 public class LogController {
 
@@ -45,6 +47,10 @@ public class LogController {
     private TableColumn<DiaryEntry, String> colAmount;
     @FXML
     private TableColumn<DiaryEntry, String> colKcal;
+    @FXML
+    private Label totalLabel;
+    @FXML
+    private Label mealTotalLabel;
 
     @FXML
     private void initialize() {
@@ -121,13 +127,39 @@ public class LogController {
         LocalDate date = datePicker.getValue();
         if (database == null || user == null || date == null) {
             entryTable.getItems().clear();
-            return;
+        } else {
+            try {
+                entryTable.getItems().setAll(database.getDiaryEntries(user, date));
+            } catch (SQLException e) {
+                UserController.showAlert(Alert.AlertType.ERROR, "Adatbázis hiba: " + e.getMessage());
+            }
         }
-        try {
-            entryTable.getItems().setAll(database.getDiaryEntries(user, date));
-        } catch (SQLException e) {
-            UserController.showAlert(Alert.AlertType.ERROR, "Adatbázis hiba: " + e.getMessage());
+        updateTotals();
+    }
+
+    // a tablazatban levo bejegyzesek osszege
+    private void updateTotals() {
+        List<DiaryEntry> entries = entryTable.getItems();
+        totalLabel.setText("Összesen: " + sum(entries, DiaryEntry::getKcal) + " kcal"
+                + "  |  Fehérje: " + sum(entries, DiaryEntry::getProtein) + " g"
+                + "  |  Zsír: " + sum(entries, DiaryEntry::getFat) + " g"
+                + "  |  Szénhidrát: " + sum(entries, DiaryEntry::getCarbs) + " g");
+
+        StringBuilder meals = new StringBuilder();
+        for (MealCategory meal : mealCombo.getItems()) {
+            List<DiaryEntry> mealEntries = entries.stream()
+                    .filter(e -> e.getMealCategory().getId() == meal.getId())
+                    .toList();
+            if (meals.length() > 0) {
+                meals.append("  |  ");
+            }
+            meals.append(meal.getName()).append(": ").append(sum(mealEntries, DiaryEntry::getKcal)).append(" kcal");
         }
+        mealTotalLabel.setText(meals.toString());
+    }
+
+    private static String sum(List<DiaryEntry> entries, ToDoubleFunction<DiaryEntry> value) {
+        return UserController.format(entries.stream().mapToDouble(value).sum());
     }
 
     private static <T> void reload(ComboBox<T> combo, List<T> items, Predicate<T> wasSelected) {

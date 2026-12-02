@@ -76,4 +76,16 @@ public class DiaryEntry {
     public double getKcal() {
         return food.getKcal() * amountG / 100;
     }
+
+    public double getProtein() {
+        return food.getProtein() * amountG / 100;
+    }
+
+    public double getFat() {
+        return food.getFat() * amountG / 100;
+    }
+
+    public double getCarbs() {
+        return food.getCarbs() * amountG / 100;
+    }
 }
