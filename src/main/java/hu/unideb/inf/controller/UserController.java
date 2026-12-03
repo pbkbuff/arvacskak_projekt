@@ -15,6 +15,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import utility.Helper;
 
 import java.sql.SQLException;
 import java.time.LocalDate;
@@ -76,7 +77,7 @@ public class UserController {
     @FXML
     void handleSaveUser(ActionEvent event) {
         try {
-            String name = nameField.getText().replaceAll("[^a-zA-Z0-9 -]","");
+            String name = Helper.filterString(nameField.getText());
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Add meg a nevet!");
             }
@@ -163,10 +164,10 @@ public class UserController {
             value = Double.parseDouble(field.getText().trim().replace(',', '.'));
         }
         catch (NumberFormatException e) {
-            throw new IllegalArgumentException(what + ": adj meg egy számot!");
+            throw new IllegalArgumentException(what + ": Érvényelen szám!");
         }
         if (!Double.isFinite(value) || value <= 0) {
-            throw new IllegalArgumentException(what + ": pozitív számot adj meg!");
+            throw new IllegalArgumentException(what + ": Pozitív számot adjon meg!");
         }
         return value;
     }
@@ -177,3 +178,4 @@ public class UserController {
         alert.showAndWait();
     }
 }
+
