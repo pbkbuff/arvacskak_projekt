@@ -37,6 +37,8 @@ public class UserController {
     private ComboBox<ActivityLevel> activityCombo;
     @FXML
     private ComboBox<Goal> goalCombo;
+    @FXML
+    private TextField newWeightField;
 
     @FXML
     private TableView<User> userTable;
@@ -102,6 +104,27 @@ public class UserController {
         }
     }
 
+    @FXML
+    void handleUpdateWeight(ActionEvent event) {
+        try {
+            User user = userTable.getSelectionModel().getSelectedItem();
+            if (user == null) {
+                throw new IllegalArgumentException("Válassz ki egy felhasználót!");
+            }
+            double weight = parsePositive(newWeightField, "Testsúly");
+            if (!database.addTodayWeight(user, weight)) {
+                throw new IllegalArgumentException("Ma már rögzítettél súlyt!");
+            }
+
+            newWeightField.clear();
+            userTable.refresh();
+        } catch (IllegalArgumentException e) {
+            showAlert(Alert.AlertType.WARNING, e.getMessage());
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
+        }
+    }
+
     private void reloadUsers() {
         try {
             userTable.getItems().setAll(database.getUserDao().queryForAll());
@@ -130,24 +153,24 @@ public class UserController {
 
     // segedek
 
-    private static String format(double value) {
+    static String format(double value) {
         return value == Math.rint(value) ? String.format("%.0f", value) : String.format("%.1f", value);
     }
 
-    private static double parsePositive(TextField field, String what) {
+    static double parsePositive(TextField field, String what) {
         double value;
         try {
             value = Double.parseDouble(field.getText().trim().replace(',', '.'));
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(what + ": adj meg egy számot!");
         }
-        if (value <= 0) {
+        if (!Double.isFinite(value) || value <= 0) {
             throw new IllegalArgumentException(what + ": pozitív számot adj meg!");
         }
         return value;
     }
 
-    private void showAlert(Alert.AlertType type, String message) {
+    static void showAlert(Alert.AlertType type, String message) {
         Alert alert = new Alert(type, message);
         alert.setHeaderText(null);
         alert.showAndWait();
