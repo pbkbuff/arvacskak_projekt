@@ -19,18 +19,20 @@
                     </columnConstraints>
                     <children>
                         <Label text="Név:" />
-                        <TextField fx:id="nameField" onAction="#handleSaveFood" GridPane.columnIndex="1" />
+                        <!-- maybe remove onAction for textFields? Why are they there? -->
+                        <TextField fx:id="nameField" onAction="#handleFoodInput" GridPane.columnIndex="1" />
                         <Label text="Kalória (kcal):" GridPane.rowIndex="1" />
-                        <TextField fx:id="kcalField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+                        <TextField fx:id="kcalField" onAction="#handleFoodInput" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                         <Label text="Fehérje (g):" GridPane.rowIndex="2" />
-                        <TextField fx:id="proteinField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <TextField fx:id="proteinField" onAction="#handleFoodInput" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Label text="Zsír (g):" GridPane.rowIndex="3" />
-                        <TextField fx:id="fatField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <TextField fx:id="fatField" onAction="#handleFoodInput" GridPane.columnIndex="1" GridPane.rowIndex="3" />
                         <Label text="Szénhidrát (g):" GridPane.rowIndex="4" />
-                        <TextField fx:id="carbsField" onAction="#handleSaveFood" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <TextField fx:id="carbsField" onAction="#handleFoodInput" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                     </children>
                 </GridPane>
-                <Button mnemonicParsing="false" onAction="#handleSaveFood" text="Étel mentése" />
+                <Button mnemonicParsing="false" onAction="#handleFoodInput" text="Étel mentése" />
+                <Button mnemonicParsing="false" onAction="#handleDeleteFood" text="Étel törlése" />
             </children>
         </VBox>
     </left>
