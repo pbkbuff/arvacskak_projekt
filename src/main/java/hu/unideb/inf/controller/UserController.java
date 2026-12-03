@@ -76,7 +76,7 @@ public class UserController {
     @FXML
     void handleSaveUser(ActionEvent event) {
         try {
-            String name = nameField.getText().trim();
+            String name = nameField.getText().replaceAll("[^a-zA-Z0-9]","");
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Add meg a nevet!");
             }
