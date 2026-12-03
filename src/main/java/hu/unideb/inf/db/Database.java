@@ -94,8 +94,8 @@ public class Database implements AutoCloseable {
 
     // false ha mar van ilyen nevu etel, kis- es nagybetu nem szamit
     public boolean addFood(Food food) throws SQLException {
-        if (!checkFood(food)) return false;
-        foodDao.create(food);
+        if (!checkFood(food)) return false; //if name already exists, update
+        foodDao.create(food); //set this to createOrUpdate OR ^^
         return true;
     }
 
