@@ -76,7 +76,7 @@ public class UserController {
     @FXML
     void handleSaveUser(ActionEvent event) {
         try {
-            String name = nameField.getText().replaceAll("[^a-zA-Z0-9]","");
+            String name = nameField.getText().replaceAll("[^a-zA-Z0-9 -]","");
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Add meg a nevet!");
             }
@@ -161,7 +161,8 @@ public class UserController {
         double value;
         try {
             value = Double.parseDouble(field.getText().trim().replace(',', '.'));
-        } catch (NumberFormatException e) {
+        }
+        catch (NumberFormatException e) {
             throw new IllegalArgumentException(what + ": adj meg egy számot!");
         }
         if (!Double.isFinite(value) || value <= 0) {
