@@ -73,43 +73,18 @@ public class Database implements AutoCloseable {
         return foods;
     }
 
-    public boolean checkFood(Food food) throws SQLException {
+    // false ha mar van ilyen nevu masik etel, kis- es nagybetu nem szamit
+    // a sajat sorat kihagyja, igy szerkesztesnel a nev maradhat
+    public boolean addFood(Food food) throws SQLException {
         for (Food existing : foodDao.queryForAll()) {
-            //check name copies (maybe we should normalize names instead)
-            //if (existing.getName().equalsIgnoreCase(food.getName())) {
-            //    return false;
-            //}
-            //check attribute not negative
-            if (food.getCarbs() < 0 && food.getFat() < 0 && food.getCarbs() < 0 && food.getKcal() < 0) {
-                return false;
-            }
-            //check maximum values
-            if (food.getKcal() > 900) {
+            if (existing.getId() != food.getId()
+                    && existing.getName().equalsIgnoreCase(food.getName())) {
                 return false;
             }
         }
+        foodDao.createOrUpdate(food);
         return true;
     }
-
-
-    public boolean addFood(Food food) throws SQLException {
-        try {
-            if (!checkFood(food)) return false;
-            foodDao.createOrUpdate(food);
-            return true;
-        } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    //public boolean editFood(Food target, String name, double kcal, double protein, double fat, double carbs) throws SQLException {
-    //    Food updatedFood = new Food(name, kcal, protein, fat, carbs);
-    //    updatedFood.setId(target.getId());
-    //    if (!checkFood(updatedFood)) return false;
-    //    foodDao.update(updatedFood);
-    //    return true;
-    //}
 
     //needed to avoid deleting foods that occur in any log
     public boolean isFoodUsed(Food food) throws SQLException {
