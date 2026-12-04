@@ -162,12 +162,11 @@ public class UserController {
         double value;
         try {
             value = Double.parseDouble(field.getText().trim().replace(',', '.'));
-        }
-        catch (NumberFormatException e) {
-            throw new IllegalArgumentException(what + ": Érvényelen szám!");
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(what + ": adj meg egy számot!");
         }
         if (!Double.isFinite(value) || value <= 0) {
-            throw new IllegalArgumentException(what + ": Pozitív számot adjon meg!");
+            throw new IllegalArgumentException(what + ": pozitív számot adj meg!");
         }
         return value;
     }
