@@ -6,6 +6,7 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -28,6 +29,8 @@ public class FoodController {
     private TextField fatField;
     @FXML
     private TextField carbsField;
+    @FXML
+    private Button saveButton;
 
     @FXML
     private TableView<Food> foodTable;
@@ -59,6 +62,7 @@ public class FoodController {
                 (obs, oldFood, selectedFood) ->
                     {
                         this.selectedFood = selectedFood;
+                        saveButton.setText(selectedFood != null ? "Módosítás mentése" : "Étel mentése");
                         //fill input fields
                         if (selectedFood != null){
                             nameField.setText(selectedFood.getName());
@@ -118,6 +122,13 @@ public class FoodController {
         } catch (SQLException e) {
             UserController.showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
         }
+    }
+
+    // ha nincs kijeloles, a listener nem fut le, ezert kell a clearForm is
+    @FXML
+    void handleNewFood(ActionEvent event) {
+        foodTable.getSelectionModel().clearSelection();
+        clearForm();
     }
 
     @FXML

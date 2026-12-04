@@ -31,8 +31,9 @@
                         <TextField fx:id="carbsField" onAction="#handleFoodInput" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                     </children>
                 </GridPane>
-                <Button mnemonicParsing="false" onAction="#handleFoodInput" text="Étel mentése" />
+                <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleFoodInput" text="Étel mentése" />
                 <Button mnemonicParsing="false" onAction="#handleDeleteFood" text="Étel törlése" />
+                <Button mnemonicParsing="false" onAction="#handleNewFood" text="Új étel" />
             </children>
         </VBox>
     </left>
