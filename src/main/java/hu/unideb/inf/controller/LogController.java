@@ -135,4 +135,5 @@ public class LogController {
         combo.getItems().setAll(items);
         combo.setValue(selected);
     }
+
 }

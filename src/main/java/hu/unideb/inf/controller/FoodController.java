@@ -66,6 +66,12 @@ public class FoodController {
                             proteinField.setText(String.valueOf(selectedFood.getProtein()));
                             fatField.setText(String.valueOf(selectedFood.getFat()));
                             carbsField.setText(String.valueOf(selectedFood.getCarbs()));
+                        }else {
+                            nameField.setText("");
+                            kcalField.setText("");
+                            proteinField.setText("");
+                            fatField.setText("");
+                            carbsField.setText("");
                         }
                     }
         );
@@ -116,11 +122,18 @@ public class FoodController {
 
     @FXML
     void handleDeleteFood(ActionEvent event) throws SQLException {
-        if (selectedFood != null) {
-            database.deleteFood(selectedFood);
-            clearForm();
-            reloadFoods();
+        if (selectedFood == null) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel nem létezik");
+            return;
         }
+        //check that there is a food selected and said food is not used in any log entry
+        if(database.isFoodUsed(selectedFood)) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel szerepel naplóbejegyzésben");
+            return;
+        }
+        database.deleteFood(selectedFood);
+        clearForm();
+        reloadFoods();
     }
 
     private void reloadFoods() {

@@ -111,6 +111,14 @@ public class Database implements AutoCloseable {
     //    return true;
     //}
 
+    //needed to avoid deleting foods that occur in any log
+    public boolean isFoodUsed(Food food) throws SQLException {
+        return diaryDao.queryBuilder()
+                .where()
+                .eq("etel_id", food)
+                .countOf() > 0;
+    }
+
     public boolean deleteFood(Food food) throws SQLException {
         if (!foodDao.idExists(food.getId())) return false;
         foodDao.delete(food);
