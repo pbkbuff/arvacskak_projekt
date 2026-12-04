@@ -16,6 +16,8 @@ public class FoodController {
 
     private Database database;
 
+    private Food selectedFood = null;
+
     @FXML
     private TextField nameField;
     @FXML
@@ -51,25 +53,60 @@ public class FoodController {
                 UserController.format(c.getValue().getFat()) + " g"));
         colCarbs.setCellValueFactory(c -> new ReadOnlyStringWrapper(
                 UserController.format(c.getValue().getCarbs()) + " g"));
+
+        //add selection listener to table, extract food object from table
+        foodTable.getSelectionModel().selectedItemProperty().addListener(
+                (obs, oldFood, selectedFood) ->
+                    {
+                        this.selectedFood = selectedFood;
+                        //fill input fields
+                        if (selectedFood != null){
+                            nameField.setText(selectedFood.getName());
+                            kcalField.setText(String.valueOf(selectedFood.getKcal()));
+                            proteinField.setText(String.valueOf(selectedFood.getProtein()));
+                            fatField.setText(String.valueOf(selectedFood.getFat()));
+                            carbsField.setText(String.valueOf(selectedFood.getCarbs()));
+                        }else {
+                            nameField.setText("");
+                            kcalField.setText("");
+                            proteinField.setText("");
+                            fatField.setText("");
+                            carbsField.setText("");
+                        }
+                    }
+        );
     }
+
+
 
     public void setDatabase(Database database) {
         this.database = database;
         reloadFoods();
     }
 
-    @FXML
-    void handleSaveFood(ActionEvent event) {
-        try {
+    Food getNewFood() {
             String name = nameField.getText().trim().replaceAll("\\s+", " ");
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Add meg az étel nevét!");
             }
-            Food food = new Food(name,
+            Food newFood = new Food(name,
                     parseNonNegative(kcalField, "Kalória"),
                     parseNonNegative(proteinField, "Fehérje"),
                     parseNonNegative(fatField, "Zsír"),
                     parseNonNegative(carbsField, "Szénhidrát"));
+        return newFood;
+    }
+    @FXML
+    void handleFoodInput(ActionEvent event) {
+        try {
+            Food food;
+
+            food = getNewFood();
+
+            if (selectedFood != null) {
+                food.setId(selectedFood.getId());
+            }
+
             if (!database.addFood(food)) {
                 throw new IllegalArgumentException("Már van ilyen nevű étel!");
             }
@@ -81,6 +118,22 @@ public class FoodController {
         } catch (SQLException e) {
             UserController.showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
         }
+    }
+
+    @FXML
+    void handleDeleteFood(ActionEvent event) throws SQLException {
+        if (selectedFood == null) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel nem létezik");
+            return;
+        }
+        //check that there is a food selected and said food is not used in any log entry
+        if(database.isFoodUsed(selectedFood)) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel szerepel naplóbejegyzésben");
+            return;
+        }
+        database.deleteFood(selectedFood);
+        clearForm();
+        reloadFoods();
     }
 
     private void reloadFoods() {
