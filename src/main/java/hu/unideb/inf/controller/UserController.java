@@ -53,6 +53,8 @@ public class UserController {
     private TableColumn<User, String> colWeight;
     @FXML
     private TableColumn<User, String> colGoal;
+    @FXML
+    private TableColumn<User, String> colTarget;
 
     @FXML
     private void initialize() {
@@ -67,6 +69,8 @@ public class UserController {
         colHeight.setCellValueFactory(c -> new ReadOnlyStringWrapper(format(c.getValue().getHeightCm()) + " cm"));
         colWeight.setCellValueFactory(c -> new ReadOnlyStringWrapper(format(currentWeight(c.getValue())) + " kg"));
         colGoal.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getGoal().toString()));
+        colTarget.setCellValueFactory(c -> new ReadOnlyStringWrapper(
+                format(c.getValue().getDailyKcal(currentWeight(c.getValue()))) + " kcal"));
     }
 
     public void setDatabase(Database database) {

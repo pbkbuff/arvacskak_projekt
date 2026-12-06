@@ -140,7 +140,8 @@ public class LogController {
     // a tablazatban levo bejegyzesek osszege
     private void updateTotals() {
         List<DiaryEntry> entries = entryTable.getItems();
-        totalLabel.setText("Összesen: " + sum(entries, DiaryEntry::getKcal) + " kcal"
+        double dailyKcal = dailyKcal();
+        totalLabel.setText("Összesen: " + withTarget(sum(entries, DiaryEntry::getKcal), dailyKcal) + " kcal"
                 + "  |  Fehérje: " + sum(entries, DiaryEntry::getProtein) + " g"
                 + "  |  Zsír: " + sum(entries, DiaryEntry::getFat) + " g"
                 + "  |  Szénhidrát: " + sum(entries, DiaryEntry::getCarbs) + " g");
@@ -153,9 +154,29 @@ public class LogController {
             if (meals.length() > 0) {
                 meals.append("  |  ");
             }
-            meals.append(meal.getName()).append(": ").append(sum(mealEntries, DiaryEntry::getKcal)).append(" kcal");
+            meals.append(meal.getName()).append(": ")
+                    .append(withTarget(sum(mealEntries, DiaryEntry::getKcal), Math.round(dailyKcal * meal.getKcal_arany())))
+                    .append(" kcal");
         }
         mealTotalLabel.setText(meals.toString());
+    }
+
+    // a kivalasztott felhasznalo napi kcal celja, 0 ha nincs
+    private double dailyKcal() {
+        User user = userCombo.getValue();
+        if (database == null || user == null) {
+            return 0;
+        }
+        try {
+            return user.getDailyKcal(database.getCurrentWeight(user));
+        } catch (SQLException e) {
+            return 0;
+        }
+    }
+
+    // "elfogyasztott / cel", cel nelkul csak az elso
+    private static String withTarget(String eaten, double target) {
+        return target > 0 ? eaten + " / " + UserController.format(target) : eaten;
     }
 
     private static String sum(List<DiaryEntry> entries, ToDoubleFunction<DiaryEntry> value) {

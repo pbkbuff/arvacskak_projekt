@@ -64,6 +64,12 @@ public class User {
         return Period.between(getBirthDate(), LocalDate.now()).getYears();
     }
 
+    // napi kcal cel: mifflin-st jeor alapanyagcsere * aktivitas + cel
+    public double getDailyKcal(double weightKg) {
+        double bmr = 10 * weightKg + 6.25 * heightCm - 5 * getAge() + (sex == Sex.FERFI ? 5 : -161);
+        return Math.round(bmr * activity.getMultiplier() + goal.getKcalAdjustment());
+    }
+
     public Sex getSex() {
         return sex;
     }

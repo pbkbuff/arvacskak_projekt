@@ -52,7 +52,11 @@
                         <TableColumn fx:id="colHeight" prefWidth="90.0" text="Magasság" />
                         <TableColumn fx:id="colWeight" prefWidth="70.0" text="Súly" />
                         <TableColumn fx:id="colGoal" prefWidth="150.0" text="Cél" />
+                        <TableColumn fx:id="colTarget" prefWidth="100.0" text="Napi cél" />
                     </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
                     <placeholder>
                         <Label text="Még nincs felhasználó." />
                     </placeholder>
