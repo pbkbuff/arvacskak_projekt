@@ -11,7 +11,7 @@ public class MealCategory {
     @DatabaseField(columnName = "nev", canBeNull = false, unique = true)
     private String name;
 
-    @DatabaseField(columnName = "kcal_arany", canBeNull = false, unique = true)
+    @DatabaseField(columnName = "kcal_arany", canBeNull = false)
     private float kcal_arany;
 
     @DatabaseField(columnName = "sorrend", canBeNull = false, unique = true)
