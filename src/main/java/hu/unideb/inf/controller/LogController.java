@@ -106,6 +106,9 @@ public class LogController {
             if (meal == null || food == null) {
                 throw new IllegalArgumentException("Válaszd ki az étkezést és az ételt!");
             }
+            if (date.isBefore(user.getBirthDate())) {
+                throw new IllegalArgumentException("Születés utáni dátumot adj meg!");
+            }
             double amount = UserController.parsePositive(amountField, "Mennyiség");
 
             database.getDiaryDao().create(new DiaryEntry(user, date, meal, food, amount));
