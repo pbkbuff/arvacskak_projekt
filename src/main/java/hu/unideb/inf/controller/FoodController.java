@@ -91,15 +91,17 @@ public class FoodController {
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Add meg az étel nevét!");
             }
-            if (checkLimit(fatField, carbsField, proteinField)) {
-                throw new IllegalArgumentException("A zsír, szénhidrát és a fehérje összege nem haladhatja meg a 100g-ot!");
-            }
 
             Food newFood = new Food(name,
                     parseNonNegative(kcalField, "Kalória"),
                     parseNonNegative(proteinField, "Fehérje"),
                     parseNonNegative(fatField, "Zsír"),
                     parseNonNegative(carbsField, "Szénhidrát"));
+
+            if (checkLimit(fatField, carbsField, proteinField)) {
+                throw new IllegalArgumentException("A zsír, szénhidrát és a fehérje összege nem haladhatja meg a 100g-ot!");
+            }
+
         return newFood;
     }
     @FXML
@@ -139,7 +141,7 @@ public class FoodController {
             UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel nem létezik");
             return;
         }
-        //check that there is a food selected and said food is not used in any log entry
+        //check that there is a food item selected and said food is not used in any log entry
         if(database.isFoodUsed(selectedFood)) {
             UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel szerepel naplóbejegyzésben");
             return;
