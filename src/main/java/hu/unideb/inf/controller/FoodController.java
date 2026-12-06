@@ -7,6 +7,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -16,8 +17,6 @@ import java.sql.SQLException;
 public class FoodController {
 
     private Database database;
-
-    private Food selectedFood = null;
 
     @FXML
     private TextField nameField;
@@ -30,7 +29,12 @@ public class FoodController {
     @FXML
     private TextField carbsField;
     @FXML
-    private Button saveButton;
+    private Label foodErrorLabel;
+
+    @FXML
+    private Button saveFoodButton;
+    @FXML
+    private Button deleteFoodButton;
 
     @FXML
     private TableView<Food> foodTable;
@@ -48,103 +52,59 @@ public class FoodController {
     @FXML
     private void initialize() {
         colName.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getName()));
-        colKcal.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                UserController.format(c.getValue().getKcal()) + " kcal"));
-        colProtein.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                UserController.format(c.getValue().getProtein()) + " g"));
-        colFat.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                UserController.format(c.getValue().getFat()) + " g"));
-        colCarbs.setCellValueFactory(c -> new ReadOnlyStringWrapper(
-                UserController.format(c.getValue().getCarbs()) + " g"));
+        colKcal.setCellValueFactory(c -> new ReadOnlyStringWrapper(UserController.format(c.getValue().getKcal()) + " kcal"));
+        colProtein.setCellValueFactory(c -> new ReadOnlyStringWrapper(UserController.format(c.getValue().getProtein()) + " g"));
+        colFat.setCellValueFactory(c -> new ReadOnlyStringWrapper(UserController.format(c.getValue().getFat()) + " g"));
+        colCarbs.setCellValueFactory(c -> new ReadOnlyStringWrapper(UserController.format(c.getValue().getCarbs()) + " g"));
 
-        //add selection listener to table, extract food object from table
-        foodTable.getSelectionModel().selectedItemProperty().addListener(
-                (obs, oldFood, selectedFood) ->
-                    {
-                        this.selectedFood = selectedFood;
-                        saveButton.setText(selectedFood != null ? "Módosítás mentése" : "Étel mentése");
-                        //fill input fields
-                        if (selectedFood != null){
-                            nameField.setText(selectedFood.getName());
-                            kcalField.setText(String.valueOf(selectedFood.getKcal()));
-                            proteinField.setText(String.valueOf(selectedFood.getProtein()));
-                            fatField.setText(String.valueOf(selectedFood.getFat()));
-                            carbsField.setText(String.valueOf(selectedFood.getCarbs()));
-                        }else {
-                            nameField.setText("");
-                            kcalField.setText("");
-                            proteinField.setText("");
-                            fatField.setText("");
-                            carbsField.setText("");
-                        }
-                    }
-        );
+        UserController.setupButton(saveFoodButton, deleteFoodButton);
+        UserController.clearErrorOnEdit(foodErrorLabel, nameField, kcalField, proteinField, fatField, carbsField, foodTable);
     }
-
-
 
     public void setDatabase(Database database) {
         this.database = database;
         reloadFoods();
     }
 
-    Food getNewFood() {
-            String name = nameField.getText().trim().replaceAll("\\s+", " ");
-            if (name.isEmpty()) {
-                throw new IllegalArgumentException("Add meg az étel nevét!");
-            }
-            Food newFood = new Food(name,
-                    parseNonNegative(kcalField, "Kalória"),
-                    parseNonNegative(proteinField, "Fehérje"),
-                    parseNonNegative(fatField, "Zsír"),
-                    parseNonNegative(carbsField, "Szénhidrát"));
-        return newFood;
-    }
     @FXML
     void handleFoodInput(ActionEvent event) {
+        UserController.clearValidation(foodErrorLabel, nameField, kcalField, proteinField, fatField, carbsField, foodTable);
         try {
-            Food food;
-
-            food = getNewFood();
-
-            if (selectedFood != null) {
-                food.setId(selectedFood.getId());
+            String name = nameField.getText() == null ? "" : nameField.getText().trim();
+            if (name.isEmpty()) {
+                UserController.failField(nameField, "Add meg az étel nevét!");
             }
+            double kcal = parseNonNegative(kcalField, "Kalória");
+            double protein = parseNonNegative(proteinField, "Fehérje");
+            double fat = parseNonNegative(fatField, "Zsír");
+            double carbs = parseNonNegative(carbsField, "Szénhidrát");
 
-            if (!database.addFood(food)) {
-                throw new IllegalArgumentException("Már van ilyen nevű étel!");
-            }
+            database.getFoodDao().create(new Food(name, kcal, protein, fat, carbs));
 
             clearForm();
             reloadFoods();
-        } catch (IllegalArgumentException e) {
-            UserController.showAlert(Alert.AlertType.WARNING, e.getMessage());
+        } catch (UserController.FieldValidationException e) {
+            UserController.showFieldError(foodErrorLabel, e.getField(), e.getMessage());
         } catch (SQLException e) {
             UserController.showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
         }
     }
 
-    // ha nincs kijeloles, a listener nem fut le, ezert kell a clearForm is
     @FXML
-    void handleNewFood(ActionEvent event) {
-        foodTable.getSelectionModel().clearSelection();
-        clearForm();
-    }
-
-    @FXML
-    void handleDeleteFood(ActionEvent event) throws SQLException {
-        if (selectedFood == null) {
-            UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel nem létezik");
-            return;
+    void handleDeleteFood(ActionEvent event) {
+        UserController.clearValidation(foodErrorLabel, nameField, kcalField, proteinField, fatField, carbsField, foodTable);
+        try {
+            Food selected = foodTable.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                UserController.failField(foodTable, "Válassz ki egy ételt a törléshez!");
+            }
+            database.getFoodDao().delete(selected);
+            reloadFoods();
+        } catch (UserController.FieldValidationException e) {
+            UserController.showFieldError(foodErrorLabel, e.getField(), e.getMessage());
+        } catch (SQLException e) {
+            UserController.showAlert(Alert.AlertType.ERROR, "Törlés sikertelen: " + e.getMessage());
         }
-        //check that there is a food selected and said food is not used in any log entry
-        if(database.isFoodUsed(selectedFood)) {
-            UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel szerepel naplóbejegyzésben");
-            return;
-        }
-        database.deleteFood(selectedFood);
-        clearForm();
-        reloadFoods();
     }
 
     private void reloadFoods() {
@@ -163,16 +123,20 @@ public class FoodController {
         carbsField.clear();
     }
 
-    // a 0 megengedett, pl. a csirkemellben nincs szenhidrat
     private static double parseNonNegative(TextField field, String what) {
+        String text = field.getText() == null ? "" : field.getText().trim();
+        if (text.isEmpty()) {
+            UserController.failField(field, what + ": a mező nem maradhat üresen!");
+        }
         double value;
         try {
-            value = Double.parseDouble(field.getText().trim().replace(',', '.'));
+            value = Double.parseDouble(text.replace(',', '.'));
         } catch (NumberFormatException e) {
-            throw new IllegalArgumentException(what + ": adj meg egy számot!");
+            UserController.failField(field, what + ": adj meg egy számot!");
+            return 0;
         }
         if (!Double.isFinite(value) || value < 0) {
-            throw new IllegalArgumentException(what + ": nem lehet negatív szám!");
+            UserController.failField(field, what + ": nem negatív számot adj meg!");
         }
         return value;
     }

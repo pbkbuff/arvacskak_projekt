@@ -1,60 +1,90 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.LogController">
+<BorderPane prefHeight="540.0" prefWidth="960.0" xmlns="http://javafx.com" xmlns:fx="http://javafx.com" fx:controller="hu.unideb.inf.controller.LogController">
+    <padding>
+        <Insets bottom="16.0" left="16.0" right="16.0" top="16.0" />
+    </padding>
     <left>
-        <VBox prefWidth="360.0" spacing="10.0">
-            <padding>
-                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-            </padding>
+        <VBox prefWidth="340.0" spacing="12.0" styleClass="card-form">
+            <BorderPane.margin>
+                <Insets right="14.0" />
+            </BorderPane.margin>
             <children>
                 <Label styleClass="section-title" text="Új bejegyzés" />
-                <GridPane hgap="10.0" vgap="8.0">
+                <GridPane hgap="10.0" vgap="10.0">
                     <columnConstraints>
-                        <ColumnConstraints minWidth="110.0" />
+                        <ColumnConstraints minWidth="105.0" />
                         <ColumnConstraints hgrow="ALWAYS" />
                     </columnConstraints>
                     <children>
                         <Label text="Felhasználó:" />
-                        <ComboBox fx:id="userCombo" maxWidth="Infinity" GridPane.columnIndex="1" />
+                        <ComboBox fx:id="userCombo" maxWidth="Infinity" promptText="Válassz..." GridPane.columnIndex="1" />
                         <Label text="Dátum:" GridPane.rowIndex="1" />
                         <DatePicker fx:id="datePicker" editable="false" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                         <Label text="Étkezés:" GridPane.rowIndex="2" />
-                        <ComboBox fx:id="mealCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                        <ComboBox fx:id="mealCombo" maxWidth="Infinity" promptText="Válassz..." GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         <Label text="Étel:" GridPane.rowIndex="3" />
-                        <ComboBox fx:id="foodCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+                        <ComboBox fx:id="foodCombo" maxWidth="Infinity" promptText="Válassz..." GridPane.columnIndex="1" GridPane.rowIndex="3" />
                         <Label text="Mennyiség (g):" GridPane.rowIndex="4" />
-                        <TextField fx:id="amountField" onAction="#handleAddEntry" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                        <TextField fx:id="amountField" onAction="#handleAddEntry" promptText="pl. 150" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                     </children>
                 </GridPane>
-                <Button mnemonicParsing="false" onAction="#handleAddEntry" text="Hozzáadás" />
+                <Label fx:id="logErrorLabel" managed="false" styleClass="error-label" visible="false" wrapText="true" />
+                <Region VBox.vgrow="ALWAYS" />
+                <Button fx:id="addEntryButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#handleAddEntry" styleClass="button-primary" text="Hozzáadás" />
             </children>
         </VBox>
     </left>
     <center>
-        <VBox spacing="10.0">
-            <padding>
-                <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
-            </padding>
+        <VBox spacing="12.0">
             <children>
-                <Label styleClass="section-title" text="Napi bejegyzések" />
-                <TableView fx:id="entryTable" VBox.vgrow="ALWAYS">
-                    <columns>
-                        <TableColumn fx:id="colMeal" prefWidth="100.0" sortable="false" text="Étkezés" />
-                        <TableColumn fx:id="colFood" prefWidth="180.0" sortable="false" text="Étel" />
-                        <TableColumn fx:id="colAmount" prefWidth="100.0" sortable="false" text="Mennyiség" />
-                        <TableColumn fx:id="colKcal" prefWidth="100.0" sortable="false" text="Kalória" />
-                    </columns>
-                    <placeholder>
-                        <Label text="Nincs bejegyzés ezen a napon." />
-                    </placeholder>
-                </TableView>
-                <Label styleClass="section-title" text="Napi összesítés" />
-                <Label fx:id="totalLabel" />
-                <Label fx:id="mealTotalLabel" wrapText="true" />
+                <VBox spacing="10.0" styleClass="card">
+                    <children>
+                        <HBox alignment="CENTER_LEFT" spacing="18.0">
+                            <children>
+                                <Canvas fx:id="macroRingCanvas" height="145.0" width="165.0" />
+                                <VBox alignment="CENTER_LEFT" spacing="8.0" HBox.hgrow="ALWAYS">
+                                    <children>
+                                        <VBox spacing="2.0">
+                                            <children>
+                                                <Label styleClass="muted-label" text="Napi kalória" />
+                                                <Label fx:id="calorieSummaryLabel" styleClass="stat-value-accent" text="0 / — kcal" />
+                                            </children>
+                                        </VBox>
+                                        <ProgressBar fx:id="calorieProgress" maxWidth="Infinity" progress="0.0" styleClass="calorie-bar" />
+                                        <Label fx:id="macroSummaryLabel" styleClass="muted-label" text="Válassz felhasználót a napi célhoz." />
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <VBox spacing="10.0" styleClass="card" VBox.vgrow="ALWAYS">
+                    <children>
+                        <Label styleClass="section-title" text="Napi bejegyzések" />
+                        <TableView fx:id="entryTable" VBox.vgrow="ALWAYS">
+                            <columnResizePolicy>
+                                <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                            </columnResizePolicy>
+                            <columns>
+                                <TableColumn fx:id="colMeal" prefWidth="95.0" sortable="false" text="Étkezés" />
+                                <TableColumn fx:id="colFood" prefWidth="175.0" sortable="false" text="Étel" />
+                                <TableColumn fx:id="colAmount" prefWidth="85.0" sortable="false" text="Mennyiség" />
+                                <TableColumn fx:id="colKcal" prefWidth="85.0" sortable="false" text="Kalória" />
+                                <TableColumn fx:id="colMacros" prefWidth="130.0" sortable="false" text="F / Zs / Sz (g)" />
+                            </columns>
+                            <placeholder>
+                                <Label styleClass="muted-label" text="Nincs bejegyzés ezen a napon." />
+                            </placeholder>
+                        </TableView>
+                    </children>
+                </VBox>
             </children>
         </VBox>
     </center>

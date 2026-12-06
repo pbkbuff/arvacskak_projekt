@@ -1,4 +1,292 @@
+.root {
+    -fx-font-family: "Segoe UI", "Inter", "Helvetica Neue", Arial, sans-serif;
+    -fx-font-size: 13px;
+    -fx-background-color: #EDE5DB;
+    -fx-text-fill: #2B211B;
+}
+
+/* Fülek (TabPane) */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #F7F2EB;
+    -fx-border-color: transparent transparent #DDD2C5 transparent;
+    -fx-border-width: 1px;
+}
+
+.tab-pane .tab-header-area {
+    -fx-padding: 6px 16px 0 16px;
+}
+
+.tab {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-background-radius: 6px 6px 0 0;
+    -fx-padding: 8px 18px 10px 18px;
+    -fx-border-color: transparent transparent transparent transparent;
+    -fx-border-width: 0 0 2.5px 0;
+    -fx-cursor: hand;
+}
+
+.tab .tab-label {
+    -fx-text-fill: #75655A;
+    -fx-font-weight: 600;
+    -fx-font-size: 13.5px;
+}
+
+.tab:hover .tab-label {
+    -fx-text-fill: #2B211B;
+}
+
+/* Kék fókuszkeret teljes eltüntetése */
+.tab-pane:focused > .tab-header-area > .headers-region > .tab:selected .focus-indicator,
+.tab:focused .focus-indicator,
+.tab .focus-indicator {
+    -fx-border-color: transparent;
+    -fx-border-width: 0;
+    -fx-background-color: transparent;
+}
+
+/* Kiválasztott fül: alulról felfelé halványuló barnás-vörös megvilágítás */
+.tab:selected {
+    -fx-background-color: linear-gradient(to top, rgba(158, 51, 43, 0.18) 0%, rgba(125, 83, 62, 0.06) 55%, transparent 100%);
+    -fx-border-color: transparent transparent #9E332B transparent;
+}
+
+.tab:selected .tab-label {
+    -fx-text-fill: #7A241E;
+    -fx-font-weight: 700;
+}
+
+
+.tab:focused .focus-indicator {
+    -fx-border-color: transparent;
+}
+
+/* Jobb oldali / fő tartalom kártyák */
+.card {
+    -fx-background-color: #FDFBF8;
+    -fx-background-radius: 8px;
+    -fx-border-color: #DDD2C5;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+/* Bal oldali beviteli kártyák */
+.card-form {
+    -fx-background-color: #F7F1E8;
+    -fx-background-radius: 8px;
+    -fx-border-color: #D8CBB9;
+    -fx-border-radius: 8px;
+    -fx-border-width: 1px;
+    -fx-padding: 16px;
+}
+
+/* Címsorok és szövegek */
 .section-title {
     -fx-font-size: 15px;
     -fx-font-weight: bold;
+    -fx-text-fill: #2B211B;
+    -fx-padding: 0 0 4px 0;
+}
+
+.muted-label {
+    -fx-text-fill: #75655A;
+    -fx-font-size: 12px;
+}
+
+.error-label {
+    -fx-text-fill: #B82924;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.stat-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2B211B;
+}
+
+.stat-value-accent {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #5C4033;
+}
+
+.stat-value-over {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #9E332B;
+}
+
+/* Beviteli mezők, ComboBox, DatePicker */
+.text-field, .combo-box-base, .date-picker > .text-field {
+    -fx-background-color: #FDFBF8;
+    -fx-border-color: #D2C5B6;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-padding: 6px 9px;
+    -fx-text-fill: #2B211B;
+}
+
+/* Halvány példaszövegek (promptText) */
+.text-field {
+    -fx-prompt-text-fill: #A49689;
+}
+
+.date-picker > .text-field {
+    -fx-prompt-text-fill: #A49689;
+    -fx-background-radius: 5px 0 0 5px;
+    -fx-border-radius: 5px 0 0 5px;
+}
+
+.combo-box .list-cell:empty,
+.combo-box-base > .list-cell {
+    -fx-prompt-text-fill: #A49689;
+}
+
+.date-picker {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.date-picker > .arrow-button {
+    -fx-background-color: #EBE2D6;
+    -fx-border-color: #D2C5B6 #D2C5B6 #D2C5B6 transparent;
+    -fx-border-radius: 0 5px 5px 0;
+    -fx-background-radius: 0 5px 5px 0;
+    -fx-cursor: hand;
+}
+
+.text-field:focused, .combo-box-base:focused, .date-picker:focused > .text-field {
+    -fx-background-color: #FFFFFF;
+    -fx-border-color: #8C5A3C;
+}
+
+/* Hibás/üres mező piros körvonala */
+.field-error,
+.field-error:focused,
+.date-picker.field-error > .text-field,
+.date-picker.field-error > .arrow-button {
+    -fx-border-color: #B82924;
+    -fx-border-width: 1.5px;
+    -fx-background-color: #FDF3F2;
+}
+
+.combo-box .list-cell {
+    -fx-padding: 4px 8px;
+    -fx-text-fill: #2B211B;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: #FDFBF8;
+    -fx-border-color: #D2C5B6;
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:selected {
+    -fx-background-color: #EFE5DC;
+    -fx-text-fill: #2B211B;
+}
+
+/* Gombok */
+.button {
+    -fx-background-color: #EBE2D6;
+    -fx-text-fill: #3B2B22;
+    -fx-font-weight: 600;
+    -fx-padding: 7px 14px;
+    -fx-background-radius: 5px;
+    -fx-border-color: #D2C5B6;
+    -fx-border-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.button-primary {
+    -fx-background-color: #5C4033;
+    -fx-text-fill: #FDFBF8;
+    -fx-border-color: #5C4033;
+}
+
+.button-danger {
+    -fx-background-color: #FDFBF8;
+    -fx-text-fill: #9E332B;
+    -fx-border-color: #DEC0BC;
+}
+
+/* Kalória folyamatjelző sáv */
+.calorie-bar {
+    -fx-pref-height: 8px;
+}
+
+.calorie-bar > .track {
+    -fx-background-color: #E8DFD4;
+    -fx-background-radius: 4px;
+    -fx-background-insets: 0;
+}
+
+.calorie-bar > .bar {
+    -fx-background-color: #7D533E;
+    -fx-background-radius: 4px;
+    -fx-background-insets: 0;
+}
+
+.calorie-bar-over > .bar {
+    -fx-background-color: #9E332B;
+}
+
+/* Táblázat (TableView) */
+.table-view {
+    -fx-background-color: #FDFBF8;
+    -fx-border-color: #DDD2C5;
+    -fx-border-radius: 6px;
+    -fx-background-radius: 6px;
+    -fx-padding: 0;
+}
+
+.table-view .column-header-background {
+    -fx-background-color: #F2EAE0;
+    -fx-border-color: transparent transparent #DDD2C5 transparent;
+    -fx-border-width: 1px;
+}
+
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-size: 34px;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #66564B;
+    -fx-font-weight: 600;
+    -fx-font-size: 12px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8px;
+}
+
+.table-row-cell {
+    -fx-background-color: #FDFBF8;
+    -fx-border-color: transparent transparent #EFE8DF transparent;
+    -fx-border-width: 1px;
+    -fx-cell-size: 34px;
+}
+
+.table-row-cell:odd {
+    -fx-background-color: #F8F3EC;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #EFE5D9;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #E5D7C7;
+}
+
+.table-row-cell:selected .text {
+    -fx-fill: #2B211B;
+}
+
+.table-cell {
+    -fx-border-color: transparent;
+    -fx-padding: 0 8px;
+    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: #2B211B;
 }
