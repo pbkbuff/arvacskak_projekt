@@ -81,8 +81,6 @@ public class FoodController {
         );
     }
 
-
-
     public void setDatabase(Database database) {
         this.database = database;
         reloadFoods();
@@ -93,11 +91,17 @@ public class FoodController {
             if (name.isEmpty()) {
                 throw new IllegalArgumentException("Add meg az étel nevét!");
             }
+
             Food newFood = new Food(name,
                     parseNonNegative(kcalField, "Kalória"),
                     parseNonNegative(proteinField, "Fehérje"),
                     parseNonNegative(fatField, "Zsír"),
                     parseNonNegative(carbsField, "Szénhidrát"));
+
+            if (checkLimit(fatField, carbsField, proteinField)) {
+                throw new IllegalArgumentException("A zsír, szénhidrát és a fehérje összege nem haladhatja meg a 100g-ot!");
+            }
+
         return newFood;
     }
     @FXML
@@ -137,7 +141,7 @@ public class FoodController {
             UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel nem létezik");
             return;
         }
-        //check that there is a food selected and said food is not used in any log entry
+        //check that there is a food item selected and said food is not used in any log entry
         if(database.isFoodUsed(selectedFood)) {
             UserController.showAlert(Alert.AlertType.WARNING, "Ez az étel szerepel naplóbejegyzésben");
             return;
@@ -167,7 +171,7 @@ public class FoodController {
     private static double parseNonNegative(TextField field, String what) {
         double value;
         try {
-            value = Double.parseDouble(field.getText().trim().replace(',', '.'));
+            value = parseTextField(field);
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(what + ": adj meg egy számot!");
         }
@@ -175,5 +179,19 @@ public class FoodController {
             throw new IllegalArgumentException(what + ": nem lehet negatív szám!");
         }
         return value;
+    }
+
+    private static Boolean checkLimit(TextField fatField, TextField carbsField, TextField proteinField) {
+        double fatValue = parseTextField(fatField);
+        double carbsValue = parseTextField(carbsField);
+        double proteinValue = parseTextField(proteinField);
+
+        double totalValue = fatValue + carbsValue + proteinValue;
+
+        return totalValue > 100;
+    }
+
+    private static double parseTextField(TextField textField){
+        return Double.parseDouble(textField.getText().trim().replace(',', '.'));
     }
 }
