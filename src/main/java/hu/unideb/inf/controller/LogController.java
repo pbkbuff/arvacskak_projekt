@@ -1,5 +1,6 @@
 package hu.unideb.inf.controller;
 
+import hu.unideb.inf.CalorieRings;
 import hu.unideb.inf.db.Database;
 import hu.unideb.inf.model.DiaryEntry;
 import hu.unideb.inf.model.Food;
@@ -51,6 +52,8 @@ public class LogController {
     private Label totalLabel;
     @FXML
     private Label mealTotalLabel;
+    @FXML
+    private CalorieRings rings;
 
     @FXML
     private void initialize() {
@@ -144,10 +147,15 @@ public class LogController {
     private void updateTotals() {
         List<DiaryEntry> entries = entryTable.getItems();
         double dailyKcal = dailyKcal();
-        totalLabel.setText("Összesen: " + withTarget(sum(entries, DiaryEntry::getKcal), dailyKcal) + " kcal"
-                + "  |  Fehérje: " + sum(entries, DiaryEntry::getProtein) + " g"
-                + "  |  Zsír: " + sum(entries, DiaryEntry::getFat) + " g"
-                + "  |  Szénhidrát: " + sum(entries, DiaryEntry::getCarbs) + " g");
+        double[] eaten = {total(entries, DiaryEntry::getKcal), total(entries, DiaryEntry::getProtein),
+                total(entries, DiaryEntry::getFat), total(entries, DiaryEntry::getCarbs)};
+        double[] target = {dailyKcal, User.proteinTarget(dailyKcal),
+                User.fatTarget(dailyKcal), User.carbsTarget(dailyKcal)};
+        totalLabel.setText("Összesen: " + withTarget(UserController.format(eaten[0]), target[0]) + " kcal"
+                + "\nFehérje: " + withTarget(UserController.format(eaten[1]), target[1]) + " g"
+                + "  |  Zsír: " + withTarget(UserController.format(eaten[2]), target[2]) + " g"
+                + "  |  Szénhidrát: " + withTarget(UserController.format(eaten[3]), target[3]) + " g");
+        rings.show(eaten, target);
 
         StringBuilder meals = new StringBuilder();
         for (MealCategory meal : mealCombo.getItems()) {
@@ -183,7 +191,11 @@ public class LogController {
     }
 
     private static String sum(List<DiaryEntry> entries, ToDoubleFunction<DiaryEntry> value) {
-        return UserController.format(entries.stream().mapToDouble(value).sum());
+        return UserController.format(total(entries, value));
+    }
+
+    private static double total(List<DiaryEntry> entries, ToDoubleFunction<DiaryEntry> value) {
+        return entries.stream().mapToDouble(value).sum();
     }
 
     private static <T> void reload(ComboBox<T> combo, List<T> items, Predicate<T> wasSelected) {

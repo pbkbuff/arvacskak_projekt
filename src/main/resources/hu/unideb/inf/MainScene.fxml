@@ -2,7 +2,7 @@
 
 <?import javafx.scene.control.Tab?>
 <?import javafx.scene.control.TabPane?>
-<TabPane prefHeight="520.0" prefWidth="900.0" tabClosingPolicy="UNAVAILABLE"
+<TabPane prefHeight="580.0" prefWidth="1000.0" tabClosingPolicy="UNAVAILABLE"
          xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1"
          fx:controller="hu.unideb.inf.controller.MainController">
    <tabs>

@@ -1,5 +1,7 @@
 package hu.unideb.inf.controller;
 
+import hu.unideb.inf.Animations;
+import hu.unideb.inf.App;
 import hu.unideb.inf.db.Database;
 import hu.unideb.inf.model.ActivityLevel;
 import hu.unideb.inf.model.Goal;
@@ -144,6 +146,7 @@ public class UserController {
                     "Törlöd a felhasználót: " + user.getName() + "?\n"
                             + "Vele törlődő naplóbejegyzések: " + database.countDiaryEntries(user));
             confirm.setHeaderText(null);
+            applyStyle(confirm);
             // enterre ne toroljon
             ((Button) confirm.getDialogPane().lookupButton(ButtonType.OK)).setDefaultButton(false);
             ((Button) confirm.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
@@ -207,7 +210,13 @@ public class UserController {
     static void showAlert(Alert.AlertType type, String message) {
         Alert alert = new Alert(type, message);
         alert.setHeaderText(null);
+        applyStyle(alert);
         alert.showAndWait();
+    }
+
+    private static void applyStyle(Alert alert) {
+        alert.getDialogPane().getStylesheets().add(App.class.getResource("style.css").toExternalForm());
+        Animations.slideIn(alert.getDialogPane());
     }
 }
 

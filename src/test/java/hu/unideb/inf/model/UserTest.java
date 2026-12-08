@@ -50,6 +50,13 @@ class UserTest {
     }
 
     @Test
+    void makroCelokANapiKcalbol() {
+        assertEquals(100, User.proteinTarget(2000));
+        assertEquals(67, User.fatTarget(2000));
+        assertEquals(250, User.carbsTarget(2000));
+    }
+
+    @Test
     void korMegvaltozikASzuletesnapon() {
         User mar = new User("a", 180, LocalDate.now().minusYears(30), Sex.FERFI, ActivityLevel.ULO, Goal.TARTAS);
         User meg = new User("b", 180, LocalDate.now().minusYears(30).plusDays(1), Sex.FERFI, ActivityLevel.ULO, Goal.TARTAS);

@@ -4,9 +4,9 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.UserController">
+<BorderPane styleClass="page" prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.UserController">
     <left>
-        <VBox prefWidth="360.0" spacing="10.0">
+        <VBox prefWidth="360.0" spacing="10.0" styleClass="card">
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
@@ -34,12 +34,15 @@
                         <ComboBox fx:id="goalCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="6" />
                     </children>
                 </GridPane>
-                <Button defaultButton="true" mnemonicParsing="false" onAction="#handleSaveUser" text="Mentés" />
+                <Button maxWidth="Infinity" defaultButton="true" mnemonicParsing="false" onAction="#handleSaveUser" text="Mentés" />
             </children>
         </VBox>
     </left>
     <center>
-        <VBox spacing="10.0">
+        <VBox spacing="10.0" styleClass="card">
+            <BorderPane.margin>
+                <Insets left="14.0" />
+            </BorderPane.margin>
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
@@ -48,10 +51,10 @@
                 <TableView fx:id="userTable" VBox.vgrow="ALWAYS">
                     <columns>
                         <TableColumn fx:id="colName" prefWidth="140.0" text="Név" />
-                        <TableColumn fx:id="colAge" prefWidth="50.0" text="Kor" />
+                        <TableColumn fx:id="colAge" maxWidth="55.0" minWidth="45.0" prefWidth="50.0" text="Kor" />
                         <TableColumn fx:id="colHeight" prefWidth="90.0" text="Magasság" />
                         <TableColumn fx:id="colWeight" prefWidth="70.0" text="Súly" />
-                        <TableColumn fx:id="colGoal" prefWidth="150.0" text="Cél" />
+                        <TableColumn fx:id="colGoal" minWidth="170.0" prefWidth="170.0" text="Cél" />
                         <TableColumn fx:id="colTarget" prefWidth="100.0" text="Napi cél" />
                     </columns>
                     <columnResizePolicy>
@@ -65,9 +68,9 @@
                     <children>
                         <Label text="Új súly (kg):" />
                         <TextField fx:id="newWeightField" onAction="#handleUpdateWeight" prefWidth="90.0" />
-                        <Button mnemonicParsing="false" onAction="#handleUpdateWeight" text="Súly frissítése" />
+                        <Button mnemonicParsing="false" onAction="#handleUpdateWeight" styleClass="secondary" text="Súly frissítése" />
                         <Region HBox.hgrow="ALWAYS" />
-                        <Button mnemonicParsing="false" onAction="#handleDeleteUser" text="Felhasználó törlése" />
+                        <Button mnemonicParsing="false" onAction="#handleDeleteUser" styleClass="danger" text="Felhasználó törlése" />
                     </children>
                 </HBox>
             </children>

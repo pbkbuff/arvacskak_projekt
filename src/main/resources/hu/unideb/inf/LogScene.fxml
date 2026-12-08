@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import hu.unideb.inf.CalorieRings?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.LogController">
+<BorderPane styleClass="page" prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.LogController">
     <left>
-        <VBox prefWidth="360.0" spacing="10.0">
+        <VBox prefWidth="360.0" spacing="10.0" styleClass="card">
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
@@ -30,12 +31,16 @@
                         <TextField fx:id="amountField" onAction="#handleAddEntry" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                     </children>
                 </GridPane>
-                <Button mnemonicParsing="false" onAction="#handleAddEntry" text="Hozzáadás" />
+                <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#handleAddEntry" text="Hozzáadás" />
+                <CalorieRings fx:id="rings" />
             </children>
         </VBox>
     </left>
     <center>
-        <VBox spacing="10.0">
+        <VBox spacing="10.0" styleClass="card">
+            <BorderPane.margin>
+                <Insets left="14.0" />
+            </BorderPane.margin>
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
@@ -48,13 +53,16 @@
                         <TableColumn fx:id="colAmount" prefWidth="100.0" sortable="false" text="Mennyiség" />
                         <TableColumn fx:id="colKcal" prefWidth="100.0" sortable="false" text="Kalória" />
                     </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
                     <placeholder>
                         <Label text="Nincs bejegyzés ezen a napon." />
                     </placeholder>
                 </TableView>
                 <Label styleClass="section-title" text="Napi összesítés" />
-                <Label fx:id="totalLabel" />
-                <Label fx:id="mealTotalLabel" wrapText="true" />
+                <Label fx:id="totalLabel" minHeight="-Infinity" wrapText="true" />
+                <Label fx:id="mealTotalLabel" minHeight="-Infinity" wrapText="true" />
             </children>
         </VBox>
     </center>

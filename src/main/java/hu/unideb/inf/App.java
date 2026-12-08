@@ -29,6 +29,9 @@ public class App extends Application {
         stage.setTitle("Kalóriaszámláló");
         stage.setScene(scene);
         stage.show();
+
+        Animations.install(scene.getRoot());
+        Animations.slideIn(scene.getRoot());
     }
 
     @Override

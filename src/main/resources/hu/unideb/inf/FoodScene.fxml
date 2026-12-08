@@ -4,9 +4,9 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 
-<BorderPane prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.FoodController">
+<BorderPane styleClass="page" prefHeight="480.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="hu.unideb.inf.controller.FoodController">
     <left>
-        <VBox prefWidth="360.0" spacing="10.0">
+        <VBox prefWidth="360.0" spacing="10.0" styleClass="card">
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
@@ -31,14 +31,17 @@
                         <TextField fx:id="carbsField" onAction="#handleFoodInput" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                     </children>
                 </GridPane>
-                <Button fx:id="saveButton" mnemonicParsing="false" onAction="#handleFoodInput" text="Étel mentése" />
-                <Button mnemonicParsing="false" onAction="#handleDeleteFood" text="Étel törlése" />
-                <Button mnemonicParsing="false" onAction="#handleNewFood" text="Új étel" />
+                <Button maxWidth="Infinity" fx:id="saveButton" mnemonicParsing="false" onAction="#handleFoodInput" text="Étel mentése" />
+                <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#handleDeleteFood" styleClass="danger" text="Étel törlése" />
+                <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#handleNewFood" styleClass="secondary" text="Új étel" />
             </children>
         </VBox>
     </left>
     <center>
-        <VBox spacing="10.0">
+        <VBox spacing="10.0" styleClass="card">
+            <BorderPane.margin>
+                <Insets left="14.0" />
+            </BorderPane.margin>
             <padding>
                 <Insets bottom="12.0" left="12.0" right="12.0" top="12.0" />
             </padding>
@@ -52,6 +55,9 @@
                         <TableColumn fx:id="colFat" prefWidth="70.0" sortable="false" text="Zsír" />
                         <TableColumn fx:id="colCarbs" prefWidth="100.0" sortable="false" text="Szénhidrát" />
                     </columns>
+                    <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                    </columnResizePolicy>
                     <placeholder>
                         <Label text="Még nincs étel." />
                     </placeholder>

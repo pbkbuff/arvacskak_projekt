@@ -70,6 +70,19 @@ public class User {
         return Math.round(bmr * activity.getMultiplier() + goal.getKcalAdjustment());
     }
 
+    // a napi kcal 20% feherje, 30% zsir, 50% szenhidrat (4, 9, 4 kcal / g)
+    public static double proteinTarget(double dailyKcal) {
+        return Math.round(dailyKcal * 0.20 / 4);
+    }
+
+    public static double fatTarget(double dailyKcal) {
+        return Math.round(dailyKcal * 0.30 / 9);
+    }
+
+    public static double carbsTarget(double dailyKcal) {
+        return Math.round(dailyKcal * 0.50 / 4);
+    }
+
     public Sex getSex() {
         return sex;
     }
