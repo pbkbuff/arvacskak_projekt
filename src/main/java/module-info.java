@@ -4,6 +4,7 @@ module hu.unideb.inf {
     requires java.sql;
     requires org.xerial.sqlitejdbc;
     requires ormlite.jdbc;
+    requires java.desktop;
 
     opens hu.unideb.inf to javafx.fxml;
     opens hu.unideb.inf.controller to javafx.fxml;

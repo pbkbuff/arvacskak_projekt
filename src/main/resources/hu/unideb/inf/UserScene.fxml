@@ -34,7 +34,8 @@
                         <ComboBox fx:id="goalCombo" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="6" />
                     </children>
                 </GridPane>
-                <Button defaultButton="true" mnemonicParsing="false" onAction="#handleSaveUser" text="Mentés" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#handleUserInput" text="Mentés" />
+                <Button defaultButton="true" mnemonicParsing="false" onAction="#handleDeleteUser" text="Törlés" />
             </children>
         </VBox>
     </left>

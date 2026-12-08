@@ -1,11 +1,7 @@
 package hu.unideb.inf.controller;
 
 import hu.unideb.inf.db.Database;
-import hu.unideb.inf.model.ActivityLevel;
-import hu.unideb.inf.model.Goal;
-import hu.unideb.inf.model.Sex;
-import hu.unideb.inf.model.User;
-import hu.unideb.inf.model.WeightEntry;
+import hu.unideb.inf.model.*;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
@@ -17,12 +13,15 @@ import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
 import utility.Helper;
 
+import javax.swing.plaf.ActionMapUIResource;
 import java.sql.SQLException;
 import java.time.LocalDate;
 
 public class UserController {
 
     private Database database;
+
+    private User selectedUser = null;
 
     @FXML
     private TextField nameField;
@@ -67,6 +66,28 @@ public class UserController {
         colHeight.setCellValueFactory(c -> new ReadOnlyStringWrapper(format(c.getValue().getHeightCm()) + " cm"));
         colWeight.setCellValueFactory(c -> new ReadOnlyStringWrapper(format(currentWeight(c.getValue())) + " kg"));
         colGoal.setCellValueFactory(c -> new ReadOnlyStringWrapper(c.getValue().getGoal().toString()));
+
+        userTable.getSelectionModel().selectedItemProperty().addListener(
+                (obs, oldUser, selectedUser) ->
+                {
+                    this.selectedUser = selectedUser;
+                    if (selectedUser != null) {
+                        nameField.setText(selectedUser.getName());
+                        heightField.setText(String.valueOf(selectedUser.getHeightCm()));
+                        birthDatePicker.setValue(selectedUser.getBirthDate());
+                        sexCombo.setValue(selectedUser.getSex());
+                        activityCombo.setValue(selectedUser.getActivity());
+                        goalCombo.setValue(selectedUser.getGoal());
+                    } else {
+                        nameField.setText("");
+                        heightField.setText("");
+                        birthDatePicker.setValue(null);
+                        sexCombo.setValue(null);
+                        activityCombo.setValue(null);
+                        goalCombo.setValue(null);
+                    }
+                }
+        );
     }
 
     public void setDatabase(Database database) {
@@ -74,36 +95,90 @@ public class UserController {
         reloadUsers();
     }
 
+    User getNewUser() {
+        String name = Helper.filterString(nameField.getText());
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("Add meg a nevet!");
+        }
+        double height = parsePositive(heightField, "Magasság");
+        LocalDate birthDate = birthDatePicker.getValue();
+        if (birthDate == null || !birthDate.isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException("Adj meg egy érvényes születési dátumot!");
+        }
+        if (sexCombo.getValue() == null || activityCombo.getValue() == null || goalCombo.getValue() == null) {
+            throw new IllegalArgumentException("Válaszd ki a nemet, az aktivitást és a célt!");
+        }
+
+        return new User(name, height, birthDate, sexCombo.getValue(),
+                activityCombo.getValue(), goalCombo.getValue());
+    }
+
     @FXML
-    void handleSaveUser(ActionEvent event) {
+    void handleUserInput(ActionEvent event) {
         try {
-            String name = Helper.filterString(nameField.getText());
-            if (name.isEmpty()) {
-                throw new IllegalArgumentException("Add meg a nevet!");
-            }
-            double height = parsePositive(heightField, "Magasság");
-            double weight = parsePositive(weightField, "Testsúly");
-            LocalDate birthDate = birthDatePicker.getValue();
-            if (birthDate == null || !birthDate.isBefore(LocalDate.now())) {
-                throw new IllegalArgumentException("Adj meg egy érvényes születési dátumot!");
-            }
-            if (sexCombo.getValue() == null || activityCombo.getValue() == null || goalCombo.getValue() == null) {
-                throw new IllegalArgumentException("Válaszd ki a nemet, az aktivitást és a célt!");
-            }
+             User user;
+             user = getNewUser();
 
-            User user = new User(name, height, birthDate, sexCombo.getValue(),
-                    activityCombo.getValue(), goalCombo.getValue());
-            database.getUserDao().create(user);
-            database.getWeightDao().create(new WeightEntry(user, LocalDate.now(), weight));
+             if (selectedUser != null) {
+                 user.setId(selectedUser.getId());
+             }
 
-            clearForm();
-            reloadUsers();
+             database.getUserDao().createOrUpdate(user);
+
+             clearForm();
+             reloadUsers();
         } catch (IllegalArgumentException e) {
             showAlert(Alert.AlertType.WARNING, e.getMessage());
         } catch (SQLException e) {
             showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
         }
     }
+
+    @FXML
+    void handleDeleteUser(ActionEvent event) throws SQLException {
+        if (selectedUser == null) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez a felhasználó nem létezik");
+            return;
+        }
+        if (database.isUserUsed(selectedUser)) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez a felhasználó szerepel naplóbejegyzésben");
+            return;
+        }
+        database.deleteUser(selectedUser);
+        clearForm();
+        reloadUsers();
+    }
+
+//    @FXML
+//    void handleSaveUser(ActionEvent event) {
+//        try {
+//            String name = Helper.filterString(nameField.getText());
+//            if (name.isEmpty()) {
+//                throw new IllegalArgumentException("Add meg a nevet!");
+//            }
+//            double height = parsePositive(heightField, "Magasság");
+//            double weight = parsePositive(weightField, "Testsúly");
+//            LocalDate birthDate = birthDatePicker.getValue();
+//            if (birthDate == null || !birthDate.isBefore(LocalDate.now())) {
+//                throw new IllegalArgumentException("Adj meg egy érvényes születési dátumot!");
+//            }
+//            if (sexCombo.getValue() == null || activityCombo.getValue() == null || goalCombo.getValue() == null) {
+//                throw new IllegalArgumentException("Válaszd ki a nemet, az aktivitást és a célt!");
+//            }
+//
+//            User user = new User(name, height, birthDate, sexCombo.getValue(),
+//                    activityCombo.getValue(), goalCombo.getValue());
+//            database.getUserDao().create(user);
+//            database.getWeightDao().create(new WeightEntry(user, LocalDate.now(), weight));
+//
+//            clearForm();
+//            reloadUsers();
+//        } catch (IllegalArgumentException e) {
+//            showAlert(Alert.AlertType.WARNING, e.getMessage());
+//        } catch (SQLException e) {
+//            showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
+//        }
+//    }
 
     @FXML
     void handleUpdateWeight(ActionEvent event) {

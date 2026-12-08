@@ -65,6 +65,16 @@ public class Database implements AutoCloseable {
         return diaryDao;
     }
 
+    public boolean isUserUsed(User user) throws SQLException{
+        return (diaryDao.queryBuilder().where().eq("felhasznalo_id", user).countOf() > 0);
+    }
+
+    public boolean deleteUser(User user) throws SQLException {
+        if (!userDao.idExists(user.getId())) return false;
+        userDao.delete(user);
+        return true;
+    }
+
     // magyar abece szerint
     public List<Food> getFoodsByName() throws SQLException {
         List<Food> foods = foodDao.queryForAll();
