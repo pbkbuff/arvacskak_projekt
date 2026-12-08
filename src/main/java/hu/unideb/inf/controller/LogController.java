@@ -26,6 +26,8 @@ public class LogController {
 
     private Database database;
 
+    private DiaryEntry selectedEntry;
+
     @FXML
     private ComboBox<User> userCombo;
     @FXML
@@ -64,6 +66,13 @@ public class LogController {
         datePicker.setValue(LocalDate.now());
         userCombo.valueProperty().addListener((obs, oldValue, newValue) -> reloadEntries());
         datePicker.valueProperty().addListener((obs, oldValue, newValue) -> reloadEntries());
+
+        entryTable.getSelectionModel().selectedItemProperty().addListener(
+                (obs, oldEntry, selectedEntry) ->
+                {
+                    this.selectedEntry = selectedEntry;
+                }
+        );
     }
 
     public void setDatabase(Database database) {
@@ -120,6 +129,17 @@ public class LogController {
         } catch (SQLException e) {
             UserController.showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
         }
+    }
+
+    @FXML
+
+    void handleDeleteEntry(ActionEvent event) throws SQLException {
+        if (selectedEntry == null) {
+            UserController.showAlert(Alert.AlertType.WARNING, "Ez a bejegyzés nem létezik");
+            return;
+        }
+        database.deleteEntry(selectedEntry);
+        reloadEntries();
     }
 
     private void reloadEntries() {
