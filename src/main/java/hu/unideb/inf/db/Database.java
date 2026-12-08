@@ -3,6 +3,8 @@ package hu.unideb.inf.db;
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.JdbcConnectionSource;
+import com.j256.ormlite.misc.TransactionManager;
+import com.j256.ormlite.stmt.DeleteBuilder;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import hu.unideb.inf.model.DiaryEntry;
@@ -98,6 +100,26 @@ public class Database implements AutoCloseable {
         if (!foodDao.idExists(food.getId())) return false;
         foodDao.delete(food);
         return true;
+    }
+
+    public long countDiaryEntries(User user) throws SQLException {
+        return diaryDao.queryBuilder().where().eq("felhasznalo_id", user.getId()).countOf();
+    }
+
+    // a naplo es a sulymeresek is torlodnek, hiba eseten semmi
+    public void deleteUser(User user) throws SQLException {
+        TransactionManager.callInTransaction(connectionSource, () -> {
+            DeleteBuilder<DiaryEntry, Long> entries = diaryDao.deleteBuilder();
+            entries.where().eq("felhasznalo_id", user.getId());
+            entries.delete();
+
+            DeleteBuilder<WeightEntry, Long> weights = weightDao.deleteBuilder();
+            weights.where().eq("felhasznalo_id", user.getId());
+            weights.delete();
+
+            userDao.delete(user);
+            return null;
+        });
     }
 
     // egy nap bejegyzesei, etkezes sorrendben

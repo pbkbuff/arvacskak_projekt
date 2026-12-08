@@ -155,6 +155,31 @@ class DatabaseTest {
     }
 
     @Test
+    void felhasznaloTorleseViszANaplotEsASulytIs() throws SQLException {
+        User anna = ujUser("Anna");
+        User bela = ujUser("Béla");
+        db.addTodayWeight(anna, 60);
+        db.addTodayWeight(bela, 80);
+        db.getDiaryDao().create(new DiaryEntry(anna, LocalDate.now(), etkezes("Reggeli"), etel("Alma"), 100));
+        db.getDiaryDao().create(new DiaryEntry(bela, LocalDate.now(), etkezes("Reggeli"), etel("Alma"), 100));
+
+        db.deleteUser(anna);
+
+        assertEquals(1, db.getUserDao().countOf());
+        assertEquals(1, db.getWeightDao().countOf());
+        assertEquals(1, db.getDiaryDao().countOf());
+        assertEquals(80, db.getCurrentWeight(bela));
+        assertEquals(1, db.countDiaryEntries(bela));
+    }
+
+    @Test
+    void adatNelkuliFelhasznaloIsTorolheto() throws SQLException {
+        db.deleteUser(ujUser("Anna"));
+
+        assertEquals(0, db.getUserDao().countOf());
+    }
+
+    @Test
     void sulyNelkulNulla() throws SQLException {
         assertEquals(0, db.getCurrentWeight(ujUser("Anna")));
     }

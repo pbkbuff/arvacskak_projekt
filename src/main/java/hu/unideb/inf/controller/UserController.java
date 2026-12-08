@@ -10,6 +10,8 @@ import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.TableColumn;
@@ -127,6 +129,33 @@ public class UserController {
             showAlert(Alert.AlertType.WARNING, e.getMessage());
         } catch (SQLException e) {
             showAlert(Alert.AlertType.ERROR, "Mentés sikertelen: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    void handleDeleteUser(ActionEvent event) {
+        User user = userTable.getSelectionModel().getSelectedItem();
+        if (user == null) {
+            showAlert(Alert.AlertType.WARNING, "Válassz ki egy felhasználót!");
+            return;
+        }
+        try {
+            Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
+                    "Törlöd a felhasználót: " + user.getName() + "?\n"
+                            + "Vele törlődő naplóbejegyzések: " + database.countDiaryEntries(user));
+            confirm.setHeaderText(null);
+            // enterre ne toroljon
+            ((Button) confirm.getDialogPane().lookupButton(ButtonType.OK)).setDefaultButton(false);
+            ((Button) confirm.getDialogPane().lookupButton(ButtonType.CANCEL)).setDefaultButton(true);
+            if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+                return;
+            }
+
+            database.deleteUser(user);
+            userTable.getSelectionModel().clearSelection();
+            reloadUsers();
+        } catch (SQLException e) {
+            showAlert(Alert.AlertType.ERROR, "Törlés sikertelen: " + e.getMessage());
         }
     }
 

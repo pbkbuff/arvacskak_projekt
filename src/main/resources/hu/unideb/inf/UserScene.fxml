@@ -66,6 +66,8 @@
                         <Label text="Új súly (kg):" />
                         <TextField fx:id="newWeightField" onAction="#handleUpdateWeight" prefWidth="90.0" />
                         <Button mnemonicParsing="false" onAction="#handleUpdateWeight" text="Súly frissítése" />
+                        <Region HBox.hgrow="ALWAYS" />
+                        <Button mnemonicParsing="false" onAction="#handleDeleteUser" text="Felhasználó törlése" />
                     </children>
                 </HBox>
             </children>
